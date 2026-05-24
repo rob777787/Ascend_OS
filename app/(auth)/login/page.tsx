@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input'
 
 export default function LoginPage() {
   const router = useRouter()
-  const supabase = createClient()
   const [isLoading, setIsLoading] = useState(false)
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -21,6 +20,7 @@ export default function LoginPage() {
     const formData = new FormData(event.currentTarget)
     const email = String(formData.get('email'))
     const password = String(formData.get('password'))
+    const supabase = createClient()
 
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     setIsLoading(false)

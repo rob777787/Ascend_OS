@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { FormEvent, useState } from 'react'
+import { FormEvent, Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
@@ -9,10 +9,9 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 
-export default function SignupPage() {
+function SignupForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const supabase = createClient()
   const [isLoading, setIsLoading] = useState(false)
   const selectedPlan = searchParams.get('plan')
 
@@ -25,6 +24,7 @@ export default function SignupPage() {
     const password = String(formData.get('password'))
     const fullName = String(formData.get('fullName'))
     const company = String(formData.get('company'))
+    const supabase = createClient()
 
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -82,5 +82,24 @@ export default function SignupPage() {
         </CardContent>
       </Card>
     </main>
+  )
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center px-6 py-12">
+          <Card className="w-full max-w-md">
+            <CardHeader>
+              <CardTitle>Create your account</CardTitle>
+              <p className="text-sm text-white/60">Loading signup options...</p>
+            </CardHeader>
+          </Card>
+        </main>
+      }
+    >
+      <SignupForm />
+    </Suspense>
   )
 }

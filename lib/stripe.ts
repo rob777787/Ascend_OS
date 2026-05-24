@@ -1,10 +1,23 @@
 import Stripe from 'stripe'
+import { ServicePlan } from '@/types'
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2024-06-20',
-})
+function requireEnv(name: string) {
+  const value = process.env[name]
 
-export const servicePlans = [
+  if (!value) {
+    throw new Error(`${name} is required`)
+  }
+
+  return value
+}
+
+export function getStripe() {
+  return new Stripe(requireEnv('STRIPE_SECRET_KEY'), {
+    apiVersion: '2024-06-20',
+  })
+}
+
+export const servicePlans: ServicePlan[] = [
   {
     id: 'starter',
     name: 'Starter',
@@ -45,4 +58,4 @@ export const servicePlans = [
       'Executive business reviews',
     ],
   },
-] as const
+]

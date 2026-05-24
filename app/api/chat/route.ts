@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { buildMessages, parseAIResponse } from '@/lib/ai/lead-qualifier'
-import { supabaseAdmin } from '@/lib/supabase/admin'
+import { getSupabaseAdmin } from '@/lib/supabase/admin'
 import { ChatMessage } from '@/types'
-
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
 export async function POST(req: NextRequest) {
   try {
@@ -20,6 +18,7 @@ export async function POST(req: NextRequest) {
 
     const safeHistory = Array.isArray(history) ? history : []
     const messages = buildMessages(safeHistory, message)
+    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
     const completion = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
@@ -44,6 +43,8 @@ export async function POST(req: NextRequest) {
       chat_transcript: updatedHistory,
       updated_at: new Date().toISOString(),
     }
+
+    const supabaseAdmin = getSupabaseAdmin()
 
     if (leadId) {
       await supabaseAdmin.from('leads').update(leadPayload).eq('id', leadId)

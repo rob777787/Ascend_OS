@@ -29,7 +29,7 @@ export function Testimonials() {
           {testimonials.map((testimonial) => (
             <Card key={testimonial.name}>
               <CardContent className="pt-6">
-                <p className="text-lg leading-8 text-white/80">"{testimonial.quote}"</p>
+                <p className="text-lg leading-8 text-white/80">&ldquo;{testimonial.quote}&rdquo;</p>
                 <div className="mt-6">
                   <p className="font-semibold">{testimonial.name}</p>
                   <p className="text-sm text-white/50">{testimonial.role}</p>

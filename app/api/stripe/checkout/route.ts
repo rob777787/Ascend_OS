@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { servicePlans, stripe } from '@/lib/stripe'
+import { getStripe, servicePlans } from '@/lib/stripe'
 
 export async function GET(req: NextRequest) {
   const supabase = await createClient()
@@ -19,6 +19,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid or unconfigured plan' }, { status: 400 })
   }
 
+  const stripe = getStripe()
   const session = await stripe.checkout.sessions.create({
     mode: 'subscription',
     customer_email: user.email,
